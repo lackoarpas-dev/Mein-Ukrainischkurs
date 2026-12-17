@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183d56">
+  <meta name="description" content="Mein Ukrainischkurs – Ukrainisch lernen mit Spaß.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Mein Ukrainischkurs</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✦</span><div><strong>Mein Ukrainischkurs</strong><small>Ukrainisch lernen – Schritt für Schritt</small></div></div>
+    <button id="profileBtn" class="icon-btn" aria-label="Profil öffnen">☺</button>
+  </header>
+
+  <main>
+    <section id="welcome" class="panel welcome">
+      <div class="eyebrow">DEINE PERSÖNLICHE LERNREISE</div>
+      <h1>Привіт!<br><span>Hallo und willkommen.</span></h1>
+      <p>Richte deinen Kurs ein. Du kannst alles später jederzeit ändern.</p>
+      <div class="form-grid">
+        <label>Erklärungssprache
+          <select id="language">
+            <option value="de">Deutsch</option><option value="en">English</option>
+            <option value="es">Español</option><option value="it">Italiano</option>
+            <option value="pl">Polski</option><option value="tr">Türkçe</option>
+            <option value="hu">Magyar</option><option value="ro">Română</option>
+          </select>
+        </label>
+        <label>Dein Ukrainisch-Niveau
+          <select id="level">
+            <option value="A0">A0 – Ganz am Anfang</option><option value="A1">A1 – Anfänger</option>
+            <option value="A2">A2 – Grundkenntnisse</option><option value="B1">B1 – Mittelstufe</option>
+            <option value="B2">B2 – Fortgeschritten</option>
+          </select>
+        </label>
+        <label class="wide">Wie möchtest du lernen?
+          <select id="path">
+            <option value="mix">Kombiniert – Alltag und systematischer Kurs</option>
+            <option value="everyday">Alltag & Sprechen</option>
+            <option value="school">Systematisch wie in der Schule</option>
+          </select>
+        </label>
+      </div>
+      <button id="startBtn" class="primary">Meinen Kurs starten <span>→</span></button>
+      <p class="tiny">Deine Einstellungen werden zunächst nur auf diesem Gerät gespeichert.</p>
+    </section>
+
+    <section id="app" hidden>
+      <section class="hero panel">
+        <div><div class="eyebrow">DEIN LERNFORTSCHRITT</div><h1>Привіт! <span id="greeting">Sprachentdecker</span></h1>
+        <p>Jeder kleine Schritt bringt dich näher zu deinem Ziel.</p></div>
+        <div class="sunflower" aria-hidden="true">🌻</div>
+      </section>
+      <div class="stats">
+        <div class="stat"><strong id="points">0</strong><span>⭐ Punkte</span></div>
+        <div class="stat"><strong id="streak">0</strong><span>🔥 Lerntage</span></div>
+        <div class="stat"><strong id="done">0</strong><span>✓ Lektionen</span></div>
+      </div>
+      <section class="panel progress-panel">
+        <div class="row"><strong>Dein nächstes Level</strong><span id="levelText">Level 1</span></div>
+        <div class="track"><div id="progressBar"></div></div>
+        <small id="progressText">0 von 100 Punkten bis zum nächsten Level</small>
+      </section>
+      <div class="section-head"><div><div class="eyebrow">DEIN KURS</div><h2>Weiterlernen</h2></div><span class="tag" id="levelTag">A0</span></div>
+      <section class="lesson-card panel">
+        <div class="lesson-art">💬</div><div class="lesson-info"><span class="eyebrow">LEKTION 1 · ERSTE WÖRTER</span><h3>Begrüßungen auf Ukrainisch</h3><p>Lerne Hallo, Guten Morgen und Auf Wiedersehen.</p><button id="lessonBtn" class="primary small">Lektion öffnen →</button></div>
+      </section>
+      <section class="panel story-panel">
+        <div class="eyebrow">DEIN UKRAINE-ABENTEUER</div><h2>Eine Reise durch die Ukraine</h2>
+        <p>Kapitel 1: Ein erster Tag in Kyjiw. Lerne Menschen kennen und entdecke die Stadt – mit Sprache, Kultur und kleinen Aufgaben.</p>
+        <div class="story-art">🏛️　🌻　📜</div>
+        <small>Historisch inspiriert von der kulturellen Blüte der Kyjiwer Rus im 11. Jahrhundert.</small>
+      </section>
+      <section class="panel">
+        <div class="row"><h2>Deine Erfolge</h2><span class="tag">Abzeichen</span></div>
+        <div class="achievements"><div id="badgeFirst" class="achievement locked">🏅<small>Erste Lektion</small></div><div id="badgeWords" class="achievement locked">📚<small>Wortsammler</small></div><div id="badgeStreak" class="achievement locked">🔥<small>Dranbleiber</small></div></div>
+      </section>
+      <button id="editBtn" class="secondary">Lernprofil ändern</button>
+    </section>
+  </main>
+
+  <dialog id="lessonDialog" class="modal">
+    <button class="close" id="closeLesson" aria-label="Schließen">×</button>
+    <div class="eyebrow">LEKTION 1 · A0</div><h2>Begrüßungen</h2>
+    <p>Höre dir die Wörter an und sprich sie nach.</p>
+    <div class="word"><div><strong>Привіт</strong><small>Hallo (informell)</small></div><button class="listen" data-say="Привіт">🔊 Anhören</button></div>
+    <div class="word"><div><strong>Добрий день</strong><small>Guten Tag</small></div><button class="listen" data-say="Добрий день">🔊 Anhören</button></div>
+    <div class="word"><div><strong>До побачення</strong><small>Auf Wiedersehen</small></div><button class="listen" data-say="До побачення">🔊 Anhören</button></div>
+    <div class="quiz"><strong>Mini-Test</strong><p>Was bedeutet „Привіт“?</p><div class="choices"><button data-answer="false">Danke</button><button data-answer="true">Hallo</button><button data-answer="false">Auf Wiedersehen</button></div><p id="quizFeedback" aria-live="polite"></p></div>
+    <button id="completeLesson" class="primary">Lektion abschließen</button>
+    <p class="tiny">Die Sprachausgabe nutzt eine ukrainische Stimme, falls dein Gerät oder Browser eine anbietet.</p>
+  </dialog>
+
+  <dialog id="profileDialog" class="modal">
+    <button class="close" id="closeProfile" aria-label="Schließen">×</button>
+    <h2>Dein Lernprofil</h2><p>Du kannst deine Einstellungen jederzeit ändern.</p>
+    <label>Erklärungssprache<select id="editLanguage"><option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pl">Polski</option><option value="tr">Türkçe</option><option value="hu">Magyar</option><option value="ro">Română</option></select></label>
+    <label>Sprachniveau<select id="editLevel"><option>A0</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label>
+    <label>Lernweg<select id="editPath"><option value="mix">Kombiniert</option><option value="everyday">Alltag & Sprechen</option><option value="school">Systematisch</option></select></label>
+    <button id="saveProfile" class="primary">Speichern</button>
+    <button id="resetData" class="danger">Lokale Lerndaten löschen</button>
+  </dialog>
+  <div id="celebration" class="celebration" aria-live="polite"><div class="confetti">✦ ✧ ✦</div><strong>Geschafft! Молодець!</strong><span>Du hast 50 Punkte verdient.</span></div>
+  <footer>🇺🇦 Mit Liebe zur ukrainischen Sprache und Kultur · Version 5 (Prototyp)</footer>
+  <script src="app.js"></script>
+</body>
+</html>
