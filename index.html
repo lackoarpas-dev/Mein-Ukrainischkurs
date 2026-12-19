@@ -108,6 +108,79 @@
     </div>
   </section>
 
+  <section class="panel lesson-card">
+  <div class="lesson-art">😊</div>
+  <div class="lesson-info">
+    <span class="eyebrow">LEKTION 3 · A0</span>
+    <h3>Wie geht es dir?</h3>
+    <p>Frage nach dem Befinden und antworte auf Ukrainisch.</p>
+    <button id="lesson3Btn" class="primary small">
+      Lektion öffnen →
+    </button>
+    <small id="lesson3Status">Wird nach Lektion 2 freigeschaltet.</small>
+  </div>
+</section>
+
+
+<dialog id="lesson3Dialog" class="modal">
+  <button class="close" id="closeLesson3">×</button>
+
+  <div class="eyebrow">LEKTION 3 · A0</div>
+  <h2>Як справи? – Wie geht es dir?</h2>
+  <p>Höre die Sätze an und lerne einen kleinen Dialog.</p>
+
+  <div class="word">
+    <strong>Як справи?</strong>
+    <small>Wie geht es dir?</small>
+    <button class="listen" data-say="Як справи?">🔊 Anhören</button>
+  </div>
+
+  <div class="word">
+    <strong>Добре, дякую.</strong>
+    <small>Gut, danke.</small>
+    <button class="listen" data-say="Добре, дякую.">🔊 Anhören</button>
+  </div>
+
+  <div class="word">
+    <strong>А в тебе?</strong>
+    <small>Und dir?</small>
+    <button class="listen" data-say="А в тебе?">🔊 Anhören</button>
+  </div>
+
+  <div class="word">
+    <strong>Чудово!</strong>
+    <small>Ausgezeichnet!</small>
+    <button class="listen" data-say="Чудово!">🔊 Anhören</button>
+  </div>
+
+  <div class="quiz">
+    <strong>Mini-Test</strong>
+    <p>Was bedeutet „Дякую“?</p>
+    <div class="choices">
+      <button data-answer3="false">Bitte</button>
+      <button data-answer3="true">Danke</button>
+      <button data-answer3="false">Guten Morgen</button>
+    </div>
+    <p id="quiz3Feedback"></p>
+  </div>
+
+  <div class="quiz">
+    <strong>🎤 Deine Sprechaufgabe</strong>
+    <p>Sprich diesen Satz laut nach:</p>
+    <h3>Добре, дякую.</h3>
+    <button id="speak3Btn" class="primary">🎤 Jetzt sprechen</button>
+    <p id="speech3Feedback"></p>
+    <button id="manualSpeak3Btn" class="secondary">
+      Ich habe laut nachgesprochen
+    </button>
+  </div>
+
+  <button id="completeLesson3" class="primary">
+    Lektion abschließen
+  </button>
+</dialog>
+
+  
   <div class="section-head">
     <div><div class="eyebrow">DIE GRUNDLAGEN</div><h2>Dein Ukrainisch-ABC</h2></div>
     <span class="tag">33 Buchstaben</span>
@@ -210,6 +283,19 @@
   </div>
   <button id="completeLesson2" class="primary">Lektion abschließen</button>
 </dialog>
+
+<section class="panel lesson-card">
+  <div class="lesson-art">😊</div>
+  <div class="lesson-info">
+    <span class="eyebrow">LEKTION 3 · A0</span>
+    <h3>Wie geht es dir?</h3>
+    <p>Frage nach dem Befinden und antworte auf Ukrainisch.</p>
+    <button id="lesson3Btn" class="primary small">
+      Lektion öffnen →
+    </button>
+    <small id="lesson3Status">Wird nach Lektion 2 freigeschaltet.</small>
+  </div>
+</section>
 
 <!-- UKRAINISCHES ALPHABET -->
 <dialog id="alphabetDialog" class="modal">
