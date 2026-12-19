@@ -98,6 +98,18 @@ function render() {
       ? "Freigeschaltet – weiter geht's!"
       : "Schließe zuerst Lektion 1 ab.";
   }
+
+// FREISCHALTUNG LEKTION 3
+if ($("lesson3Btn")) {
+  $("lesson3Btn").disabled = !data.lesson2Done;
+}
+
+if ($("lesson3Status")) {
+  $("lesson3Status").textContent = data.lesson2Done
+    ? "Freigeschaltet – weiter geht's!"
+    : "Wird nach Lektion 2 freigeschaltet.";
+}
+
 }
 
 function openProfile() {
@@ -279,6 +291,167 @@ if ($("completeLesson2")) {
     closeDialog("lesson2Dialog");
   };
 }
+
+
+// LEKTION 3 – WIE GEHT ES DIR?
+
+let lesson3Correct = false;
+let lesson3SpeechDone = false;
+
+if ($("lesson3Btn")) {
+  $("lesson3Btn").onclick = () => {
+    if (!data.lesson2Done) {
+      alert("Schließe zuerst Lektion 2 ab!");
+      return;
+    }
+    showDialog("lesson3Dialog");
+  };
+}
+
+if ($("closeLesson3")) {
+  $("closeLesson3").onclick = () => closeDialog("lesson3Dialog");
+}
+
+// Quiz kontrollieren
+document.querySelectorAll("[data-answer3]").forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll("[data-answer3]").forEach(item => {
+      item.classList.remove("correct", "wrong");
+    });
+
+    lesson3Correct = button.dataset.answer3 === "true";
+
+    button.classList.add(
+      lesson3Correct ? "correct" : "wrong"
+    );
+
+    if ($("quiz3Feedback")) {
+      $("quiz3Feedback").textContent = lesson3Correct
+        ? "Richtig! Дякую bedeutet Danke!"
+        : "Versuche es noch einmal.";
+    }
+  };
+});
+
+// Ukrainische Aussprache erkennen
+if ($("speak3Btn")) {
+  $("speak3Btn").onclick = () => {
+    const SpeechRecognition =
+      window.SpeechRecognition ||
+      window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      if ($("speech3Feedback")) {
+        $("speech3Feedback").textContent =
+          "Dein Browser unterstützt leider keine Spracherkennung. Du kannst unten bestätigen, dass du laut nachgesprochen hast.";
+      }
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "uk-UA";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    if ($("speech3Feedback")) {
+      $("speech3Feedback").textContent =
+        "Ich höre zu. Sprich jetzt Ukrainisch!";
+    }
+
+    recognition.onresult = event => {
+      const spoken = event.results[0][0].transcript
+        .toLowerCase()
+        .replace(/[.,!?]/g, "")
+        .trim();
+
+      const expected = "добре дякую";
+
+      if (spoken.includes(expected)) {
+        lesson3SpeechDone = true;
+        $("speech3Feedback").textContent =
+          "Sehr gut! Deine Antwort wurde erkannt. Молодець!";
+      } else {
+        $("speech3Feedback").textContent =
+          "Ich habe „" + spoken +
+          "“ verstanden. Versuche es noch einmal.";
+      }
+    };
+
+    recognition.onerror = () => {
+      if ($("speech3Feedback")) {
+        $("speech3Feedback").textContent =
+          "Mikrofon nicht verfügbar oder keine Sprache erkannt. Prüfe bitte die Mikrofonberechtigung.";
+      }
+    };
+
+    recognition.onend = () => {
+      if (!lesson3SpeechDone && $("speech3Feedback")) {
+        $("speech3Feedback").textContent +=
+          " Du kannst es erneut versuchen.";
+      }
+    };
+
+    try {
+      recognition.start();
+    } catch (error) {
+      if ($("speech3Feedback")) {
+        $("speech3Feedback").textContent =
+          "Bitte versuche es noch einmal.";
+      }
+    }
+  };
+}
+
+// Manuelle Bestätigung, falls Spracherkennung nicht funktioniert
+if ($("manualSpeak3Btn")) {
+  $("manualSpeak3Btn").onclick = () => {
+    lesson3SpeechDone = true;
+
+    if ($("speech3Feedback")) {
+      $("speech3Feedback").textContent =
+        "Prima! Du hast den Satz laut nachgesprochen.";
+    }
+  };
+}
+
+// Lektion abschließen
+if ($("completeLesson3")) {
+  $("completeLesson3").onclick = () => {
+    if (data.lesson3Done) {
+      closeDialog("lesson3Dialog");
+      return;
+    }
+
+    if (!lesson3Correct) {
+      alert("Beantworte zuerst die Quizfrage richtig.");
+      return;
+    }
+
+    if (!lesson3SpeechDone) {
+      alert("Bitte absolviere zuerst deine Sprechaufgabe.");
+      return;
+    }
+
+    data.lesson3Done = true;
+    data.done += 1;
+    data.points += 75;
+    data.words += 4;
+
+    updateStreak();
+    save();
+    render();
+
+    if ($("celebration")) {
+      $("celebration").classList.add("show");
+      setTimeout(() => {
+        $("celebration").classList.remove("show");
+      }, 3200);
+    }
+
+    closeDialog("lesson3Dialog");
+  };
+}
+
 
 // UKRAINISCHES ALPHABET
 
