@@ -7,7 +7,6 @@ const FILES = [
   "style.css",
   "app.js",
   "manifest.json",
-  "icon.svg"
 ];
 
 self.addEventListener("install", event => {
