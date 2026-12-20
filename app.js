@@ -452,7 +452,20 @@ if ($("completeLesson3")) {
   };
 }
 
+// LEKTION 3 ÖFFNEN
+if ($("lesson3Btn") && $("lesson3Dialog")) {
+  $("lesson3Btn").addEventListener("click", () => {
+    if (data.lesson2Done) {
+      $("lesson3Dialog").showModal();
+    }
+  });
+}
 
+if ($("closeLesson3") && $("lesson3Dialog")) {
+  $("closeLesson3").addEventListener("click", () => {
+    $("lesson3Dialog").close();
+  });
+}
 // UKRAINISCHES ALPHABET
 
 const alphabet = [
