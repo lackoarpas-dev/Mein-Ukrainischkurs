@@ -1,367 +1,337 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#183d56">
-  <meta name="description" content="Mein Ukrainischkurs – Ukrainisch lernen mit Spaß.">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <title>Mein Ukrainischkurs</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183d56">
+<title>Mein Ukrainischkurs</title>
+<style>
+:root{--navy:#183d56;--blue:#245b79;--yellow:#f2c94c;--cream:#fbf8ef;--green:#3d8065;--ink:#24343b;--muted:#718087}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ed;color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--navy);color:white;padding:20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:5}
+.logo{background:var(--yellow);color:var(--navy);padding:13px;border-radius:13px;font-size:25px}
+header strong{font-size:20px}header small{display:block;color:#d4e0e5;margin-top:5px}
+main{max-width:760px;margin:22px auto;padding:0 14px}
+.panel{background:white;border:1px solid #e6e3d9;border-radius:20px;padding:21px;margin-bottom:15px}
+h1,h2,h3{color:var(--navy)}
+h1{font-size:30px}h2{font-size:23px}
+p{line-height:1.55;color:var(--muted)}
+label{display:block;font-weight:bold;color:var(--navy);margin:14px 0}
+select{display:block;width:100%;padding:13px;margin-top:7px;border:1px solid #d5dddd;border-radius:11px;background:white;font-size:16px}
+button{cursor:pointer;font-size:15px;border:0;border-radius:11px;padding:13px 17px;margin:4px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--navy);color:white;font-weight:bold}
+.secondary{background:#eaf0f2;color:var(--navy)}
+.listen{background:#f1f5f4;color:var(--navy);border:1px solid #dce5e5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{text-align:center;background:white;border-radius:14px;padding:13px}
+.stat strong{display:block;font-size:24px;color:var(--navy)}
+.stat small{color:var(--muted)}
+.lesson{display:flex;gap:15px;align-items:center}
+.art{font-size:38px;background:#eef5f5;border-radius:15px;padding:15px}
+.lesson h3{margin:5px 0}
+.lesson p{margin:5px 0}
+.eyebrow{font-size:11px;letter-spacing:1.5px;color:#987b2c;font-weight:bold}
+.status{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+.word{padding:13px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.word strong{font-size:20px;color:var(--navy)}
+.word small{display:block;color:var(--muted)}
+.quiz{background:var(--cream);padding:15px;border-radius:13px;margin:15px 0}
+.feedback{font-weight:bold;min-height:20px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:15px 0}
+.letter{font-size:23px;font-weight:bold;background:#f1f6f4;color:var(--navy);min-height:55px}
+.letter.active{background:#dcefe3;border:2px solid var(--green)}
+.detail{text-align:center;background:var(--cream);padding:20px;border-radius:14px}
+.detail .big{font-size:48px}
+.memory{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.memory button{min-height:75px;background:#eaf0f2;color:var(--navy);font-size:18px;font-weight:bold}
+dialog{width:min(94%,520px);max-height:88vh;overflow:auto;border:0;border-radius:20px;padding:22px;box-shadow:0 15px 60px #0004}
+dialog::backdrop{background:#102b3caa}
+.close{float:right;background:#eee;color:#333}
+footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
+@media(max-width:480px){.lesson{align-items:flex-start}.art{font-size:28px;padding:10px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark">✦</span>
-    <div><strong>Mein Ukrainischkurs</strong><small>Ukrainisch lernen – Schritt für Schritt</small></div>
-  </div>
-  <button id="profileBtn" class="icon-btn" aria-label="Profil öffnen">☺</button>
+<header>
+ <div class="logo">✦</div>
+ <div><strong>Mein Ukrainischkurs</strong><small>Ukrainisch lernen – Schritt für Schritt</small></div>
 </header>
-
 <main>
-<section id="welcome" class="panel welcome">
-  <div class="eyebrow">DEINE PERSÖNLICHE LERNREISE</div>
-  <h1>Привіт!<br><span>Hallo und willkommen.</span></h1>
-  <p>Richte deinen Kurs ein. Du kannst alles später jederzeit ändern.</p>
-  <div class="form-grid">
-    <label>Erklärungssprache
-      <select id="language">
-        <option value="de">Deutsch</option>
-        <option value="en">English</option>
-        <option value="es">Español</option>
-        <option value="it">Italiano</option>
-        <option value="pl">Polski</option>
-        <option value="tr">Türkçe</option>
-        <option value="hu">Magyar</option>
-        <option value="ro">Română</option>
-      </select>
-    </label>
-    <label>Dein Ukrainisch-Niveau
-      <select id="level">
-        <option value="A0">A0 – Ganz am Anfang</option>
-        <option value="A1">A1 – Anfänger</option>
-        <option value="A2">A2 – Grundkenntnisse</option>
-        <option value="B1">B1 – Mittelstufe</option>
-        <option value="B2">B2 – Fortgeschritten</option>
-      </select>
-    </label>
-    <label class="wide">Wie möchtest du lernen?
-      <select id="path">
-        <option value="mix">Kombiniert – Alltag und systematischer Kurs</option>
-        <option value="everyday">Alltag & Sprechen</option>
-        <option value="school">Systematisch wie in der Schule</option>
-      </select>
-    </label>
-  </div>
-  <button id="startBtn" class="primary">Meinen Kurs starten <span>→</span></button>
-  <p class="tiny">Deine Einstellungen werden zunächst nur auf diesem Gerät gespeichert.</p>
+
+<section id="welcome" class="panel">
+ <div class="eyebrow">DEINE PERSÖNLICHE LERNREISE</div>
+ <h1>Привіт!<br>Hallo und willkommen.</h1>
+ <p>Starte deine Reise durch die ukrainische Sprache.</p>
+ <label>Erklärungssprache
+  <select id="language">
+   <option value="de">Deutsch</option><option value="en">English</option>
+   <option value="es">Español</option><option value="it">Italiano</option>
+   <option value="pl">Polski</option><option value="tr">Türkçe</option>
+   <option value="hu">Magyar</option><option value="ro">Română</option>
+  </select>
+ </label>
+ <label>Dein Ukrainisch-Niveau
+  <select id="level">
+   <option>A0</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option>
+  </select>
+ </label>
+ <label>Wie möchtest du lernen?
+  <select id="path">
+   <option value="mix">Kombiniert – Alltag und systematischer Kurs</option>
+   <option value="everyday">Alltag und Sprechen</option>
+   <option value="school">Systematischer Kurs</option>
+  </select>
+ </label>
+ <button class="primary" id="start">Meinen Kurs starten →</button>
+ <p class="status">Deine Einstellungen werden auf diesem Gerät gespeichert.</p>
 </section>
 
-<section id="app" hidden>
-
-  <section class="hero panel">
-    <div>
-      <div class="eyebrow">DEIN LERNFORTSCHRITT</div>
-      <h1>Привіт! <span id="greeting">Sprachentdecker</span></h1>
-      <p>Jeder kleine Schritt bringt dich näher zu deinem Ziel.</p>
-    </div>
-    <div class="sunflower" aria-hidden="true">🌻</div>
-  </section>
-
+<section id="course" class="hidden">
+ <section class="panel">
+  <div class="eyebrow">DEIN LERNFORTSCHRITT</div>
+  <h1>Привіт! 🌻</h1>
+  <p>Jeder kleine Schritt bringt dich näher zu deinem Ziel.</p>
   <div class="stats">
-    <div class="stat"><strong id="points">0</strong><span>⭐ Punkte</span></div>
-    <div class="stat"><strong id="streak">0</strong><span>🔥 Lerntage</span></div>
-    <div class="stat"><strong id="done">0</strong><span>✓ Lektionen</span></div>
+   <div class="stat"><strong id="points">0</strong><small>⭐ Punkte</small></div>
+   <div class="stat"><strong id="streak">0</strong><small>🔥 Lerntage</small></div>
+   <div class="stat"><strong id="done">0</strong><small>✓ Lektionen</small></div>
   </div>
+  <p id="levelInfo">Level 1</p>
+  <button class="secondary" id="profile">Einstellungen</button>
+ </section>
 
-  <section class="panel progress-panel">
-    <div class="row"><strong>Dein nächstes Level</strong><span id="levelText">Level 1</span></div>
-    <div class="track"><div id="progressBar"></div></div>
-    <small id="progressText">0 von 100 Punkten bis zum nächsten Level</small>
-  </section>
+ <div class="eyebrow">DEIN KURS</div><h2>Weiterlernen</h2>
 
-  <div class="section-head">
-    <div><div class="eyebrow">DEIN KURS</div><h2>Weiterlernen</h2></div>
-    <span class="tag" id="levelTag">A0</span>
+ <section class="panel lesson">
+  <div class="art">💬</div><div>
+   <div class="eyebrow">LEKTION 1 · ERSTE WÖRTER</div>
+   <h3>Begrüßungen auf Ukrainisch</h3>
+   <p>Lerne Hallo, Guten Tag und Auf Wiedersehen.</p>
+   <button class="primary" id="open1">Lektion öffnen →</button>
+   <div class="status" id="status1"></div>
   </div>
+ </section>
 
-  <section class="panel lesson-card">
-    <div class="lesson-art">💬</div>
-    <div class="lesson-info">
-      <span class="eyebrow">LEKTION 1 · ERSTE WÖRTER</span>
-      <h3>Begrüßungen auf Ukrainisch</h3>
-      <p>Lerne Hallo, Guten Tag und Auf Wiedersehen.</p>
-      <button id="lessonBtn" class="primary small">Lektion öffnen →</button>
-    </div>
-  </section>
-
-  <section class="panel lesson-card">
-    <div class="lesson-art">👋</div>
-    <div class="lesson-info">
-      <span class="eyebrow">LEKTION 2 · VORSTELLUNG</span>
-      <h3>Sich vorstellen</h3>
-      <p>Lerne deinen Namen zu sagen und andere Menschen kennenzulernen.</p>
-      <button id="lesson2Btn" class="primary small">Lektion öffnen →</button>
-      <small id="lesson2Status">Wird nach Lektion 1 freigeschaltet.</small>
-    </div>
-  </section>
-
-  <section class="panel lesson-card">
-  <div class="lesson-art">😊</div>
-  <div class="lesson-info">
-    <span class="eyebrow">LEKTION 3 · A0</span>
-    <h3>Wie geht es dir?</h3>
-    <p>Frage nach dem Befinden und antworte auf Ukrainisch.</p>
-    <button id="lesson3Btn" class="primary small">
-      Lektion öffnen →
-    </button>
-    <small id="lesson3Status">Wird nach Lektion 2 freigeschaltet.</small>
+ <section class="panel lesson">
+  <div class="art">👋</div><div>
+   <div class="eyebrow">LEKTION 2 · VORSTELLUNG</div>
+   <h3>Sich vorstellen</h3>
+   <p>Lerne deinen Namen zu sagen.</p>
+   <button class="primary" id="open2">Lektion öffnen →</button>
+   <div class="status" id="status2"></div>
   </div>
+ </section>
+
+ <section class="panel lesson">
+  <div class="art">😊</div><div>
+   <div class="eyebrow">LEKTION 3 · A0</div>
+   <h3>Wie geht es dir?</h3>
+   <p>Frage nach dem Befinden und antworte auf Ukrainisch.</p>
+   <button class="primary" id="open3">Lektion öffnen →</button>
+   <div class="status" id="status3"></div>
+  </div>
+ </section>
+
+ <div class="eyebrow">DIE GRUNDLAGEN</div><h2>Dein Ukrainisch-ABC</h2>
+ <section class="panel">
+  <p>Lerne alle 33 ukrainischen Buchstaben. Tippe einen Buchstaben an, um ein Wortbeispiel und seine Aussprache zu entdecken.</p>
+  <button class="primary" id="openABC">ABC kennenlernen →</button>
+ </section>
+
+ <h2>Wort-Memory</h2>
+ <section class="panel">
+  <p>Finde die passenden ukrainischen und deutschen Wörter.</p>
+  <button class="primary" id="openMemory">Memory spielen →</button>
+ </section>
 </section>
 
-
-<dialog id="lesson3Dialog" class="modal">
-  <button class="close" id="closeLesson3">×</button>
-
-  <div class="eyebrow">LEKTION 3 · A0</div>
-  <h2>Як справи? – Wie geht es dir?</h2>
-  <p>Höre die Sätze an und lerne einen kleinen Dialog.</p>
-
-  <div class="word">
-    <strong>Як справи?</strong>
-    <small>Wie geht es dir?</small>
-    <button class="listen" data-say="Як справи?">🔊 Anhören</button>
-  </div>
-
-  <div class="word">
-    <strong>Добре, дякую.</strong>
-    <small>Gut, danke.</small>
-    <button class="listen" data-say="Добре, дякую.">🔊 Anhören</button>
-  </div>
-
-  <div class="word">
-    <strong>А в тебе?</strong>
-    <small>Und dir?</small>
-    <button class="listen" data-say="А в тебе?">🔊 Anhören</button>
-  </div>
-
-  <div class="word">
-    <strong>Чудово!</strong>
-    <small>Ausgezeichnet!</small>
-    <button class="listen" data-say="Чудово!">🔊 Anhören</button>
-  </div>
-
-  <div class="quiz">
-    <strong>Mini-Test</strong>
-    <p>Was bedeutet „Дякую“?</p>
-    <div class="choices">
-      <button data-answer3="false">Bitte</button>
-      <button data-answer3="true">Danke</button>
-      <button data-answer3="false">Guten Morgen</button>
-    </div>
-    <p id="quiz3Feedback"></p>
-  </div>
-
-  <div class="quiz">
-    <strong>🎤 Deine Sprechaufgabe</strong>
-    <p>Sprich diesen Satz laut nach:</p>
-    <h3>Добре, дякую.</h3>
-    <button id="speak3Btn" class="primary">🎤 Jetzt sprechen</button>
-    <p id="speech3Feedback"></p>
-    <button id="manualSpeak3Btn" class="secondary">
-      Ich habe laut nachgesprochen
-    </button>
-  </div>
-
-  <button id="completeLesson3" class="primary">
-    Lektion abschließen
-  </button>
+<dialog id="lesson1">
+ <button class="close" data-close="lesson1">✕</button>
+ <div class="eyebrow">LEKTION 1 · A0</div><h2>Привіт! – Hallo!</h2>
+ <div class="word"><div><strong>Привіт!</strong><small>Hallo! (informell)</small></div><button class="listen" data-say="Привіт">🔊</button></div>
+ <div class="word"><div><strong>Добрий день!</strong><small>Guten Tag!</small></div><button class="listen" data-say="Добрий день">🔊</button></div>
+ <div class="word"><div><strong>До побачення!</strong><small>Auf Wiedersehen!</small></div><button class="listen" data-say="До побачення">🔊</button></div>
+ <div class="quiz"><b>Mini-Test</b><p>Was bedeutet „Привіт“?</p>
+  <button data-quiz="1" data-correct="false">Danke</button>
+  <button data-quiz="1" data-correct="true">Hallo</button>
+  <button data-quiz="1" data-correct="false">Auf Wiedersehen</button>
+  <p class="feedback" id="feedback1"></p>
+ </div>
+ <button class="primary" id="finish1">Lektion abschließen</button>
 </dialog>
 
-  
-  <div class="section-head">
-    <div><div class="eyebrow">DIE GRUNDLAGEN</div><h2>Dein Ukrainisch-ABC</h2></div>
-    <span class="tag">33 Buchstaben</span>
-  </div>
+<dialog id="lesson2">
+ <button class="close" data-close="lesson2">✕</button>
+ <div class="eyebrow">LEKTION 2 · A0</div><h2>Мене звати… – Ich heiße…</h2>
+ <div class="word"><div><strong>Мене звати…</strong><small>Ich heiße…</small></div><button class="listen" data-say="Мене звати">🔊</button></div>
+ <div class="word"><div><strong>Як тебе звати?</strong><small>Wie heißt du?</small></div><button class="listen" data-say="Як тебе звати">🔊</button></div>
+ <div class="word"><div><strong>Дуже приємно.</strong><small>Sehr erfreut.</small></div><button class="listen" data-say="Дуже приємно">🔊</button></div>
+ <div class="quiz"><b>Mini-Test</b><p>Was bedeutet „Як тебе звати?“</p>
+  <button data-quiz="2" data-correct="false">Wie geht es dir?</button>
+  <button data-quiz="2" data-correct="true">Wie heißt du?</button>
+  <button data-quiz="2" data-correct="false">Guten Tag</button>
+  <p class="feedback" id="feedback2"></p>
+ </div>
+ <button class="primary" id="finish2">Lektion abschließen</button>
+</dialog>
 
-  <section class="panel alphabet-panel">
-    <div class="lesson-art">🔤</div>
-    <h3>Das kyrillische Alphabet</h3>
-    <p>Lerne jeden Buchstaben, seine Aussprache und passende ukrainische Wörter. Ganz in deinem Tempo.</p>
-    <button id="alphabetBtn" class="primary">ABC kennenlernen →</button>
-  </section>
+<dialog id="lesson3">
+ <button class="close" data-close="lesson3">✕</button>
+ <div class="eyebrow">LEKTION 3 · A0</div><h2>Як справи? – Wie geht es dir?</h2>
+ <div class="word"><div><strong>Як справи?</strong><small>Wie geht es dir?</small></div><button class="listen" data-say="Як справи">🔊</button></div>
+ <div class="word"><div><strong>Добре, дякую.</strong><small>Gut, danke.</small></div><button class="listen" data-say="Добре, дякую">🔊</button></div>
+ <div class="word"><div><strong>А в тебе?</strong><small>Und dir?</small></div><button class="listen" data-say="А в тебе">🔊</button></div>
+ <div class="word"><div><strong>Чудово!</strong><small>Ausgezeichnet!</small></div><button class="listen" data-say="Чудово">🔊</button></div>
+ <div class="quiz"><b>Mini-Test</b><p>Was bedeutet „Дякую“?</p>
+  <button data-quiz="3" data-correct="false">Bitte</button>
+  <button data-quiz="3" data-correct="true">Danke</button>
+  <button data-quiz="3" data-correct="false">Guten Morgen</button>
+  <p class="feedback" id="feedback3"></p>
+ </div>
+ <div class="quiz"><b>🎤 Sprechübung</b><p>Sprich laut nach:</p><h3>Добре, дякую.</h3>
+  <button class="primary" id="speak">🎤 Jetzt sprechen</button>
+  <p id="speechFeedback" class="feedback"></p>
+  <button class="secondary" id="manualSpeak">Ich habe nachgesprochen</button>
+ </div>
+ <button class="primary" id="finish3">Lektion abschließen</button>
+</dialog>
 
-  <section class="panel memory-panel">
-    <div class="lesson-art">🧠</div>
-    <h3>Ukrainisches Memory</h3>
-    <p>Finde passende Buchstaben, Wörter und Bilder. Sammle Punkte beim Spielen.</p>
-    <button id="memoryBtn" class="primary">Memory spielen →</button>
-  </section>
+<dialog id="abc">
+ <button class="close" data-close="abc">✕</button>
+ <div class="eyebrow">33 UKRAINISCHE BUCHSTABEN</div>
+ <h2>Das kyrillische Alphabet</h2>
+ <div class="grid" id="letters"></div>
+ <div class="detail" id="letterDetail">
+  <div class="big">А а</div><h3>А – wie A</h3><p>Beispiel: автобус – Bus 🚌</p>
+ </div>
+</dialog>
 
-  <section class="panel story-panel">
-    <div class="eyebrow">DEIN UKRAINE-ABENTEUER</div>
-    <h2>Eine Reise durch die Ukraine</h2>
-    <p>Kapitel 1: Ein erster Tag in Kyjiw. Lerne Menschen kennen und entdecke die Stadt – mit Sprache, Kultur und kleinen Aufgaben.</p>
-    <div class="story-art">🏛️　🌻　📜</div>
-    <small>Historisch inspiriert von der kulturellen Blüte der Kyjiwer Rus im 11. Jahrhundert.</small>
-  </section>
+<dialog id="memory">
+ <button class="close" data-close="memory">✕</button>
+ <h2>Wort-Memory 🧠</h2>
+ <p>Finde die passenden Paare.</p>
+ <div class="memory" id="memoryGrid"></div>
+ <p id="memoryFeedback" class="feedback"></p>
+ <button class="secondary" id="restartMemory">Neu mischen</button>
+</dialog>
 
-  <section class="panel">
-    <div class="row"><h2>Deine Erfolge</h2><span class="tag">Abzeichen</span></div>
-    <div class="achievements">
-      <div id="badgeFirst" class="achievement locked">🏅<small>Erste Lektion</small></div>
-      <div id="badgeWords" class="achievement locked">📚<small>Wortsammler</small></div>
-      <div id="badgeStreak" class="achievement locked">🔥<small>Dranbleiber</small></div>
-    </div>
-  </section>
+<dialog id="profile">
+ <button class="close" data-close="profile">✕</button>
+ <h2>Deine Einstellungen</h2>
+ <label>Erklärungssprache<select id="editLanguage">
+  <option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pl">Polski</option><option value="tr">Türkçe</option><option value="hu">Magyar</option><option value="ro">Română</option>
+ </select></label>
+ <label>Niveau<select id="editLevel"><option>A0</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label>
+ <button class="primary" id="saveProfile">Speichern</button>
+</dialog>
 
-  <button id="editBtn" class="secondary">Lernprofil ändern</button>
-</section>
+<footer>🇺🇦 Mit Liebe zur ukrainischen Sprache und Kultur</footer>
 </main>
 
-<!-- LEKTION 1 -->
-<dialog id="lessonDialog" class="modal">
-  <button class="close" id="closeLesson" aria-label="Schließen">×</button>
-  <div class="eyebrow">LEKTION 1 · A0</div>
-  <h2>Begrüßungen</h2>
-  <p>Höre dir die Wörter an und sprich sie nach.</p>
-  <div class="word">
-    <div><strong>Привіт</strong><small>Hallo (informell)</small></div>
-    <button class="listen" data-say="Привіт">🔊 Anhören</button>
-  </div>
-  <div class="word">
-    <div><strong>Добрий день</strong><small>Guten Tag</small></div>
-    <button class="listen" data-say="Добрий день">🔊 Anhören</button>
-  </div>
-  <div class="word">
-    <div><strong>До побачення</strong><small>Auf Wiedersehen</small></div>
-    <button class="listen" data-say="До побачення">🔊 Anhören</button>
-  </div>
-  <div class="quiz">
-    <strong>Mini-Test</strong>
-    <p>Was bedeutet „Привіт“?</p>
-    <div class="choices">
-      <button data-answer="false">Danke</button>
-      <button data-answer="true">Hallo</button>
-      <button data-answer="false">Auf Wiedersehen</button>
-    </div>
-    <p id="quizFeedback" aria-live="polite"></p>
-  </div>
-  <button id="completeLesson" class="primary">Lektion abschließen</button>
-  <p class="tiny">Die Sprachausgabe nutzt eine ukrainische Stimme, falls dein Gerät oder Browser eine anbietet.</p>
-</dialog>
-
-<!-- LEKTION 2 -->
-<dialog id="lesson2Dialog" class="modal">
-  <button class="close" id="closeLesson2" aria-label="Schließen">×</button>
-  <div class="eyebrow">LEKTION 2 · A0</div>
-  <h2>Sich vorstellen</h2>
-  <p>Lerne, dich auf Ukrainisch vorzustellen.</p>
-  <div class="word">
-    <div><strong>Мене звати ...</strong><small>Ich heiße ...</small></div>
-    <button class="listen" data-say="Мене звати">🔊 Anhören</button>
-  </div>
-  <div class="word">
-  
-      <button data-answer2="false">Guten Tag</button>
-      <button data-answer2="true">Ich heiße</button>
-      <button data-answer2="false">Danke</button>
-    </div>
-    <p id="quiz2Feedback" aria-live="polite"></p>
-  </div>
-  <button id="completeLesson2" class="primary">Lektion abschließen</button>
-</dialog>
-
-<section class="panel lesson-card">
-  <div class="lesson-art">😊</div>
-  <div class="lesson-info">
-    <span class="eyebrow">LEKTION 3 · A0</span>
-    <h3>Wie geht es dir?</h3>
-    <p>Frage nach dem Befinden und antworte auf Ukrainisch.</p>
-    <button id="lesson3Btn" class="primary small">
-      Lektion öffnen →
-    </button>
-    <small id="lesson3Status">Wird nach Lektion 2 freigeschaltet.</small>
-  </div>
-</section>
-
-<!-- UKRAINISCHES ALPHABET -->
-<dialog id="alphabetDialog" class="modal">
-  <button class="close" id="closeAlphabet" aria-label="Schließen">×</button>
-  <div class="eyebrow">33 BUCHSTABEN · A0</div>
-  <h2>Українська абетка</h2>
-  <p>Tippe auf einen Buchstaben, um seine Aussprache und ein Beispielwort kennenzulernen.</p>
-  <div id="alphabetGrid" class="alphabet-grid">
-    <p>Die Buchstaben werden geladen ...</p>
-  </div>
-  <div id="alphabetDetail" class="alphabet-detail" aria-live="polite">
-    <strong>Wähle deinen ersten Buchstaben!</strong>
-    <p>Wir beginnen mit А а.</p>
-  </div>
-  <button id="closeAlphabetBottom" class="secondary">Zurück zum Startbildschirm</button>
-</dialog>
-
-<!-- MEMORY-SPIEL -->
-<dialog id="memoryDialog" class="modal">
-  <button class="close" id="closeMemory" aria-label="Schließen">×</button>
-  <div class="eyebrow">SPIELEN UND LERNEN</div>
-  <h2>🧠 Ukrainisches Memory</h2>
-  <p>Finde die passenden Paare. Jeder Treffer hilft dir beim Lernen.</p>
-  <div class="memory-info">
-    <span>⭐ Punkte: <strong id="memoryPoints">0</strong></span>
-    <span>Paare: <strong id="memoryPairs">0</strong>/6</span>
-  </div>
-  <div id="memoryBoard" class="memory-board">
-    <p>Das Spiel wird vorbereitet ...</p>
-  </div>
-  <p id="memoryStatus" aria-live="polite">Finde sechs passende Paare!</p>
-  <button id="restartMemory" class="primary">Neu starten ↻</button>
-  <button id="closeMemoryBottom" class="secondary">Zurück zum Startbildschirm</button>
-</dialog>
-
-<!-- PROFIL -->
-<dialog id="profileDialog" class="modal">
-  <button class="close" id="closeProfile" aria-label="Schließen">×</button>
-  <h2>Dein Lernprofil</h2>
-  <p>Du kannst deine Einstellungen jederzeit ändern.</p>
-  <label>Erklärungssprache
-    <select id="editLanguage">
-      <option value="de">Deutsch</option>
-      <option value="en">English</option>
-      <option value="es">Español</option>
-      <option value="it">Italiano</option>
-      <option value="pl">Polski</option>
-      <option value="tr">Türkçe</option>
-      <option value="hu">Magyar</option>
-      <option value="ro">Română</option>
-    </select>
-  </label>
-  <label>Sprachniveau
-    <select id="editLevel">
-      <option>A0</option><option>A1</option><option>A2</option>
-      <option>B1</option><option>B2</option>
-    </select>
-  </label>
-  <label>Lernweg
-    <select id="editPath">
-      <option value="mix">Kombiniert</option>
-      <option value="everyday">Alltag & Sprechen</option>
-      <option value="school">Systematisch</option>
-    </select>
-  </label>
-  <button id="saveProfile" class="primary">Speichern</button>
-  <button id="resetData" class="danger">Lokale Lerndaten löschen</button>
-</dialog>
-
-<div id="celebration" class="celebration" aria-live="polite">
-  <div class="confetti">✦ ✧ ✦</div>
-  <strong>Geschafft! Молодець!</strong>
-  <span>Du hast Punkte verdient.</span>
-</div>
-
-<footer>🇺🇦 Mit Liebe zur ukrainischen Sprache und Kultur · Version 6</footer>
-<script src="app.js"></script>
+<script>
+"use strict";
+const KEY="ukrainischkurs_v5";
+const defaults={language:"de",level:"A0",path:"mix",points:0,done:0,words:0,streak:0,lastDay:null,lessonDone:false,lesson2Done:false,lesson3Done:false};
+let data;
+try{data={...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")};}
+catch(e){data={...defaults};}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));}
+const $=id=>document.getElementById(id);
+function open(id){$(id).showModal();}
+function close(id){$(id).close();}
+function render(){
+ $("points").textContent=data.points;
+ $("streak").textContent=data.streak;
+ $("done").textContent=data.done;
+ $("levelInfo").textContent="Level "+(Math.floor(data.points/100)+1);
+ $("open2").disabled=!data.lessonDone;
+ $("open3").disabled=!data.lesson2Done;
+ $("status1").textContent=data.lessonDone?"✓ Abgeschlossen":"";
+ $("status2").textContent=data.lessonDone?(data.lesson2Done?"✓ Abgeschlossen":"Freigeschaltet"):"Wird nach Lektion 1 freigeschaltet.";
+ $("status3").textContent=data.lesson2Done?(data.lesson3Done?"✓ Abgeschlossen":"Freigeschaltet"):"Wird nach Lektion 2 freigeschaltet.";
+}
+function streak(){
+ const today=new Date().toLocaleDateString("en-CA");
+ if(data.lastDay===today)return;
+ const yesterday=new Date(Date.now()-86400000).toLocaleDateString("en-CA");
+ data.streak=data.lastDay===yesterday?data.streak+1:1;
+ data.lastDay=today;
+}
+function finish(n){
+ const key=n===1?"lessonDone":n===2?"lesson2Done":"lesson3Done";
+ if(!data[key]){
+  data[key]=true;data.done++;data.points+=n===1?50:n===2?75:75;
+  data.words+=n===1?3:4;streak();save();
+ }
+ render();close("lesson"+n);
+ alert("Молодець! Gut gemacht! 🎉");
+}
+$("start").onclick=()=>{
+ data.language=$("language").value;data.level=$("level").value;data.path=$("path").value;
+ save();$("welcome").classList.add("hidden");$("course").classList.remove("hidden");render();
+};
+if(localStorage.getItem(KEY)){ $("welcome").classList.add("hidden");$("course").classList.remove("hidden"); }
+$("open1").onclick=()=>open("lesson1");
+$("open2").onclick=()=>{if(data.lessonDone)open("lesson2");};
+$("open3").onclick=()=>{if(data.lesson2Done)open("lesson3");};
+$("finish1").onclick=()=>finish(1);
+$("finish2").onclick=()=>finish(2);
+$("finish3").onclick=()=>finish(3);
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>close(b.dataset.close));
+document.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>speakText(b.dataset.say));
+function speakText(text){
+ if(!("speechSynthesis" in window)){alert("Audioausgabe wird von diesem Browser nicht unterstützt.");return;}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang="uk-UA";u.rate=.8;speechSynthesis.speak(u);
+}
+document.querySelectorAll("[data-quiz]").forEach(b=>b.onclick=()=>{
+ const n=b.dataset.quiz;
+ document.querySelectorAll('[data-quiz="'+n+'"]').forEach(x=>x.style.outline="");
+ b.style.outline="3px solid "+(b.dataset.correct==="true"?"#3d8065":"#bd5145");
+ $("feedback"+n).textContent=b.dataset.correct==="true"?"Richtig! Молодець!":"Noch nicht ganz. Versuche es erneut.";
+});
+$("speak").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$("speechFeedback").textContent="Spracherkennung ist in diesem Browser nicht verfügbar. Nutze die Schaltfläche darunter.";return;}
+ const r=new SR();r.lang="uk-UA";r.onresult=e=>{$("speechFeedback").textContent="Erkannt: "+e.results[0][0].transcript;};r.onerror=()=>{$("speechFeedback").textContent="Nicht erkannt. Versuche es erneut oder nutze die Bestätigung.";};r.start();
+};
+$("manualSpeak").onclick=()=>{$("speechFeedback").textContent="Prima! Du hast laut geübt. Молодець!";};
+const alphabet=[
+["А","автобус","Bus","🚌","a"],["Б","банан","Banane","🍌","b"],["В","вода","Wasser","💧","w"],["Г","гора","Berg","⛰️","h"],["Ґ","ґанок","Veranda","🏡","g"],["Д","дім","Haus","🏠","d"],["Е","екран","Bildschirm","📱","e"],["Є","єнот","Waschbär","🦝","je"],["Ж","жук","Käfer","🐞","sch"],["З","зебра","Zebra","🦓","s"],["И","індик","Truthahn","🦃","y"],["І","іграшка","Spielzeug","🧸","i"],["Ї","їжак","Igel","🦔","ji"],["Й","йогурт","Joghurt","🥛","j"],["К","кіт","Katze","🐈","k"],["Л","лимон","Zitrone","🍋","l"],["М","мама","Mama","👩","m"],["Н","ніс","Nase","👃","n"],["О","огірок","Gurke","🥒","o"],["П","пес","Hund","🐕","p"],["Р","риба","Fisch","🐟","r"],["С","сонце","Sonne","☀️","s"],["Т","тато","Papa","👨","t"],["У","урок","Unterricht","📚","u"],["Ф","фото","Foto","📷","f"],["Х","хліб","Brot","🍞","ch"],["Ц","цукор","Zucker","🍬","z"],["Ч","чай","Tee","🍵","tsch"],["Ш","шапка","Mütze","🧢","sch"],["Щ","щука","Hecht","🐟","schtsch"],["Ь","день","Tag (weiches Zeichen)","📅","kein eigener Laut"],["Ю","юнак","junger Mann","🧑","ju"],["Я","яблуко","Apfel","🍎","ja"]
+];
+$("openABC").onclick=()=>open("abc");
+alphabet.forEach((a,i)=>{
+ const b=document.createElement("button");b.className="letter";b.textContent=a[0];b.onclick=()=>{
+ document.querySelectorAll(".letter").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+ $("letterDetail").innerHTML="<div class='big'>"+a[0]+" "+a[0].toLowerCase()+"</div><h3>"+a[0]+" – Aussprache: "+a[4]+"</h3><p>"+a[1]+" – "+a[2]+" "+a[3]+"</p><button class='primary' id='sayLetter'>Buchstaben anhören</button> <button class='secondary' id='sayWord'>Wort anhören</button>";
+ $("sayLetter").onclick=()=>speakText(a[0]);$("sayWord").onclick=()=>speakText(a[1]);
+ };$("letters").appendChild(b);
+});
+const pairs=[["Привіт","Hallo"],["Дякую","Danke"],["Так","Ja"],["Ні","Nein"],["Вода","Wasser"],["Кіт","Katze"]];
+let first=null,lock=false,matches=0;
+function makeMemory(){
+ first=null;lock=false;matches=0;$("memoryFeedback").textContent="";
+ const cards=pairs.flatMap((p,i)=>[{v:p[0],id:i},{v:p[1],id:i}]).sort(()=>Math.random()-.5);
+ $("memoryGrid").innerHTML="";
+ cards.forEach(c=>{
+ const b=document.createElement("button");b.textContent="?";b.onclick=()=>{
+ if(lock||b.dataset.done)return;
+ b.textContent=c.v;
+ if(!first){first={b,c};return;}
+ if(first.c.id===c.id){first.b.dataset.done="1";b.dataset.done="1";matches++;$("memoryFeedback").textContent="Richtig!";first=null;if(matches===pairs.length)$("memoryFeedback").textContent="Alle Paare gefunden! Молодець!";}
+ else{lock=true;const old=first;first=null;setTimeout(()=>{old.b.textContent="?";b.textContent="?";lock=false;},800);}
+ };$("memoryGrid").appendChild(b);
+ });
+}
+$("openMemory").onclick=()=>{makeMemory();open("memory");};
+$("restartMemory").onclick=makeMemory;
+$("profile").onclick=()=>{ $("editLanguage").value=data.language;$("editLevel").value=data.level;open("profile");};
+$("saveProfile").onclick=()=>{data.language=$("editLanguage").value;data.level=$("editLevel").value;save();close("profile");render();};
+render();
+</script>
 </body>
 </html>
