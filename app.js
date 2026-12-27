@@ -425,19 +425,7 @@ if ($("completeLesson3")) {
     if (!lesson3Correct) {
       alert("Beantworte zuerst die Quizfrage richtig.");
       return;
-    }
-
-    if (!lesson3SpeechDone) {
-      alert("Bitte absolviere zuerst deine Sprechaufgabe.");
-      return;
-    }
-
-    data.lesson3Done = true;
-    data.done += 1;
-    data.points += 75;
-    data.words += 4;
-
-    updateStreak();
+   
     save();
     render();
 
