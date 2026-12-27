@@ -314,24 +314,9 @@ alphabet.forEach((a,i)=>{
 const pairs=[["Привіт","Hallo"],["Дякую","Danke"],["Так","Ja"],["Ні","Nein"],["Вода","Wasser"],["Кіт","Katze"]];
 let first=null,lock=false,matches=0;
 function makeMemory(){
- first=null;lock=false;matches=0;$("memoryFeedback").textContent="";
- const cards=pairs.flatMap((p,i)=>[{v:p[0],id:i},{v:p[1],id:i}]).sort(()=>Math.random()-.5);
- $("memoryGrid").innerHTML="";
- cards.forEach(c=>{
- const b=document.createElement("button");b.textContent="?";b.onclick=()=>{
- if(lock||b.dataset.done)return;
- b.textContent=c.v;
- if(!first){first={b,c};return;}
- if(first.c.id===c.id){first.b.dataset.done="1";b.dataset.done="1";matches++;$("memoryFeedback").textContent="Richtig!";first=null;if(matches===pairs.length)$("memoryFeedback").textContent="Alle Paare gefunden! Молодець!";}
- else{lock=true;const old=first;first=null;setTimeout(()=>{old.b.textContent="?";b.textContent="?";lock=false;},800);}
- };$("memoryGrid").appendChild(b);
- });
-}
-$("openMemory").onclick=()=>{makeMemory();open("memory");};
-$("restartMemory").onclick=makeMemory;
-$("profile").onclick=()=>{ $("editLanguage").value=data.language;$("editLevel").value=data.level;open("profile");};
-$("saveProfile").onclick=()=>{data.language=$("editLanguage").value;data.level=$("editLevel").value;save();close("profile");render();};
-render();
-</script>
+
+<script src="words.js" defer></script>
+<script src="app.js" defer></script>
+
 </body>
 </html>
