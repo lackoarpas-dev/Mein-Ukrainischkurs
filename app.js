@@ -15,7 +15,11 @@ const defaults = {
   lastDay: null,
   lessonDone: false,
   lesson2Done: false,
-  lesson3Done: false
+  lesson3Done: false,
+  lesson4Done: false,
+  lesson5Done: false,
+  lesson6Done: false,
+  memoryRecent: []
 };
 
 let data;
@@ -47,25 +51,18 @@ function render() {
   $("points").textContent = data.points;
   $("streak").textContent = data.streak;
   $("done").textContent = data.done;
+  $("levelInfo").textContent = "Level " + (Math.floor(data.points / 100) + 1);
 
-  $("levelInfo").textContent =
-    "Level " + (Math.floor(data.points / 100) + 1);
-
-  $("open2").disabled = !data.lessonDone;
-  $("open3").disabled = !data.lesson2Done;
-
-  $("status1").textContent =
-    data.lessonDone ? "✓ Abgeschlossen" : "";
-
-  $("status2").textContent =
-    data.lessonDone
-      ? (data.lesson2Done ? "✓ Abgeschlossen" : "Freigeschaltet")
-      : "Wird nach Lektion 1 freigeschaltet.";
-
-  $("status3").textContent =
-    data.lesson2Done
-      ? (data.lesson3Done ? "✓ Abgeschlossen" : "Freigeschaltet")
-      : "Wird nach Lektion 2 freigeschaltet.";
+  const flags = ["lessonDone", "lesson2Done", "lesson3Done", "lesson4Done", "lesson5Done", "lesson6Done"];
+  flags.forEach((flag, index) => {
+    const n = index + 1;
+    const button = $("open" + n);
+    const status = $("status" + n);
+    if (!button || !status) return;
+    const unlocked = n === 1 || flags.slice(0, index).every(previous => !!data[previous]);
+    button.disabled = !unlocked;
+    status.textContent = data[flag] ? "✓ Abgeschlossen" : unlocked ? "Freigeschaltet" : "Wird nach der vorherigen Lektion freigeschaltet.";
+  });
 }
 
 function updateStreak() {
@@ -83,23 +80,17 @@ function updateStreak() {
 }
 
 function finish(n) {
-  const key =
-    n === 1 ? "lessonDone" :
-    n === 2 ? "lesson2Done" : "lesson3Done";
-
+  const key = n === 1 ? "lessonDone" : "lesson" + n + "Done";
   if (!data[key]) {
     data[key] = true;
     data.done++;
     data.points += n === 1 ? 50 : 75;
     data.words += n === 1 ? 3 : 4;
-
     updateStreak();
     save();
   }
-
   render();
   close("lesson" + n);
-
   alert("Молодець! Gut gemacht! 🎉");
 }
 
@@ -131,13 +122,17 @@ $("open2").onclick = () => {
   if (data.lessonDone) open("lesson2");
 };
 
-$("open3").onclick = () => {
-  if (data.lesson2Done) open("lesson3");
-};
+$("open3").onclick = () => { if (data.lesson2Done) open("lesson3"); };
+[4, 5, 6].forEach(n => {
+  $("open" + n).onclick = () => {
+    const previous = n === 4 ? "lesson3Done" : "lesson" + (n - 1) + "Done";
+    if (data[previous]) open("lesson" + n);
+  };
+});
 
-$("finish1").onclick = () => finish(1);
-$("finish2").onclick = () => finish(2);
-$("finish3").onclick = () => finish(3);
+[1, 2, 3, 4, 5, 6].forEach(n => {
+  $("finish" + n).onclick = () => finish(n);
+});
 
 document.querySelectorAll("[data-close]").forEach(button => {
   button.onclick = () => close(button.dataset.close);
@@ -231,7 +226,7 @@ const alphabet = [
 ["Є","єнот","Waschbär","🦝","je"],
 ["Ж","жук","Käfer","🐞","sch"],
 ["З","зебра","Zebra","🦓","s"],
-["И","індик","Truthahn","🦃","y"],
+["И","ирій","mythisches Paradies / warmer Süden","🌤️","y"],
 ["І","іграшка","Spielzeug","🧸","i"],
 ["Ї","їжак","Igel","🦔","ji"],
 ["Й","йогурт","Joghurt","🥛","j"],
@@ -315,7 +310,16 @@ function makeMemory() {
 
   $("memoryFeedback").textContent = "";
 
-  memoryPairs = shuffle(WORDS).slice(0, 6);
+  const uniqueWords = [...new Map(WORDS.filter(w => w && w.ua && w.de).map(w => [w.ua.trim().toLowerCase(), w])).values()];
+  const recent = Array.isArray(data.memoryRecent) ? data.memoryRecent : [];
+  let available = uniqueWords.filter(w => !recent.includes(w.ua));
+  if (available.length < 6) {
+    data.memoryRecent = [];
+    available = uniqueWords;
+  }
+  memoryPairs = shuffle(available).slice(0, 6);
+  data.memoryRecent = [...(data.memoryRecent || []), ...memoryPairs.map(w => w.ua)].slice(-Math.max(24, Math.floor(uniqueWords.length * 0.2)));
+  save();
 
   const cards = shuffle(
     memoryPairs.flatMap((word, index) => [

@@ -53,6 +53,17 @@ dialog::backdrop{background:#102b3caa}
 .close{float:right;background:#eee;color:#333}
 footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
 @media(max-width:480px){.lesson{align-items:flex-start}.art{font-size:28px;padding:10px}.grid{grid-template-columns:repeat(4,1fr)}}
+
+.adventure{padding:0;overflow:hidden;background:#fff}
+.adventure img{display:block;width:100%;height:220px;object-fit:cover}
+.adventure-copy{padding:18px 20px 20px}
+.adventure-copy h2{margin:4px 0 6px}
+.lesson{border-left:5px solid var(--yellow);box-shadow:0 5px 18px #183d560c}
+.lesson:nth-of-type(2n){border-left-color:var(--green)}
+.lesson button{margin-top:8px}
+.story-tag{display:inline-block;background:#f8edc4;color:#765c14;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:bold;letter-spacing:.5px}
+.dialog-intro{background:var(--cream);padding:14px;border-radius:14px;margin:12px 0}
+@media(max-width:480px){.adventure img{height:165px}}
 </style>
 </head>
 <body>
@@ -91,6 +102,13 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
 </section>
 
 <section id="course" class="hidden">
+ <section class="panel adventure">
+  <img src="./ukraine-abenteuer.png" alt="Isometrisches ukrainisches Dorf mit Markt, Schmiede und Burg">
+  <div class="adventure-copy"><span class="story-tag">DEIN UKRAINISCHES ABENTEUER</span>
+   <h2>Ein Weg durch die Ukraine</h2>
+   <p>Vom Dorfmarkt über die Schmiede bis zum königlichen Hof. Lerne Ukrainisch, während du neue Orte und Menschen kennenlernst.</p>
+  </div>
+ </section>
  <section class="panel">
   <div class="eyebrow">DEIN LERNFORTSCHRITT</div>
   <h1>Привіт! 🌻</h1>
@@ -135,6 +153,22 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
    <div class="status" id="status3"></div>
   </div>
  </section>
+
+ <section class="panel lesson"><div class="art">🍎</div><div>
+  <div class="eyebrow">LEKTION 4 · AUF DEM MARKT</div><h3>Obst kaufen und bezahlen</h3>
+  <p>Begrüße die Händlerin und frage nach Äpfeln und dem Preis.</p>
+  <button class="primary" id="open4">Lektion öffnen →</button><div class="status" id="status4"></div>
+ </div></section>
+ <section class="panel lesson"><div class="art">⚒️</div><div>
+  <div class="eyebrow">LEKTION 5 · IN DER SCHMIEDE</div><h3>Werkzeuge und Gegenstände</h3>
+  <p>Sprich mit dem Schmied über Hammer, Schwert und Hilfe.</p>
+  <button class="primary" id="open5">Lektion öffnen →</button><div class="status" id="status5"></div>
+ </div></section>
+ <section class="panel lesson"><div class="art">🏰</div><div>
+  <div class="eyebrow">LEKTION 6 · AM BURGTOR</div><h3>Nach dem Weg fragen</h3>
+  <p>Finde den Weg zum Schloss und lerne wichtige Ortsangaben.</p>
+  <button class="primary" id="open6">Lektion öffnen →</button><div class="status" id="status6"></div>
+ </div></section>
 
  <div class="eyebrow">DIE GRUNDLAGEN</div><h2>Dein Ukrainisch-ABC</h2>
  <section class="panel">
@@ -200,6 +234,34 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
  <button class="primary" id="finish3">Lektion abschließen</button>
 </dialog>
 
+<dialog id="lesson4">
+ <button class="close" data-close="lesson4">✕</button><div class="eyebrow">KAPITEL 1 · DER DORFMARKT</div><h2>На ринку – Auf dem Markt</h2>
+ <div class="dialog-intro"><b>Die Geschichte</b><p>Du kommst auf dem Dorfmarkt an. Марія (Marija) verkauft frisches Obst. Du möchtest Äpfel kaufen.</p></div>
+ <div class="word"><div><strong>Скільки це коштує?</strong><small>Wie viel kostet das?</small></div><button class="listen" data-say="Скільки це коштує">🔊</button></div>
+ <div class="word"><div><strong>Яблука, будь ласка.</strong><small>Äpfel, bitte.</small></div><button class="listen" data-say="Яблука, будь ласка">🔊</button></div>
+ <div class="word"><div><strong>Ось, будь ласка.</strong><small>Hier, bitte.</small></div><button class="listen" data-say="Ось, будь ласка">🔊</button></div>
+ <div class="quiz"><b>Mini-Test</b><p>Wie fragst du „Wie viel kostet das?“</p><button data-quiz="4" data-correct="false">Де мій дім?</button><button data-quiz="4" data-correct="true">Скільки це коштує?</button><button data-quiz="4" data-correct="false">Як справи?</button><p class="feedback" id="feedback4"></p></div>
+ <button class="primary" id="finish4">Lektion abschließen</button>
+</dialog>
+<dialog id="lesson5">
+ <button class="close" data-close="lesson5">✕</button><div class="eyebrow">KAPITEL 2 · DIE SCHMIEDE</div><h2>У кузні – In der Schmiede</h2>
+ <div class="dialog-intro"><b>Die Geschichte</b><p>Der Schmied Петро (Petro) hilft dir. Du lernst, wichtige Werkzeuge und Dinge zu benennen.</p></div>
+ <div class="word"><div><strong>Мені потрібен молоток.</strong><small>Ich brauche einen Hammer.</small></div><button class="listen" data-say="Мені потрібен молоток">🔊</button></div>
+ <div class="word"><div><strong>Де мій меч?</strong><small>Wo ist mein Schwert?</small></div><button class="listen" data-say="Де мій меч">🔊</button></div>
+ <div class="word"><div><strong>Допоможіть, будь ласка.</strong><small>Helfen Sie mir bitte.</small></div><button class="listen" data-say="Допоможіть, будь ласка">🔊</button></div>
+ <div class="quiz"><b>Mini-Test</b><p>Was bedeutet „молоток“?</p><button data-quiz="5" data-correct="true">Hammer</button><button data-quiz="5" data-correct="false">Fenster</button><button data-quiz="5" data-correct="false">Apfel</button><p class="feedback" id="feedback5"></p></div>
+ <button class="primary" id="finish5">Lektion abschließen</button>
+</dialog>
+<dialog id="lesson6">
+ <button class="close" data-close="lesson6">✕</button><div class="eyebrow">KAPITEL 3 · DER WEG ZUR BURG</div><h2>Де замок? – Wo ist das Schloss?</h2>
+ <div class="dialog-intro"><b>Die Geschichte</b><p>Du hast auf dem Markt und in der Schmiede geholfen. Nun möchtest du zum Schloss und fragst nach dem Weg.</p></div>
+ <div class="word"><div><strong>Де замок?</strong><small>Wo ist das Schloss?</small></div><button class="listen" data-say="Де замок">🔊</button></div>
+ <div class="word"><div><strong>Прямо.</strong><small>Geradeaus.</small></div><button class="listen" data-say="Прямо">🔊</button></div>
+ <div class="word"><div><strong>Ліворуч / праворуч.</strong><small>Links / rechts.</small></div><button class="listen" data-say="Ліворуч, праворуч">🔊</button></div>
+ <div class="quiz"><b>Mini-Test</b><p>Was bedeutet „Прямо“?</p><button data-quiz="6" data-correct="false">Links</button><button data-quiz="6" data-correct="false">Rechts</button><button data-quiz="6" data-correct="true">Geradeaus</button><p class="feedback" id="feedback6"></p></div>
+ <button class="primary" id="finish6">Lektion abschließen</button>
+</dialog>
+
 <dialog id="abc">
  <button class="close" data-close="abc">✕</button>
  <div class="eyebrow">33 UKRAINISCHE BUCHSTABEN</div>
@@ -232,8 +294,8 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
 <footer>🇺🇦 Mit Liebe zur ukrainischen Sprache und Kultur</footer>
 </main>
 
-<script src="./words.js?v=2"></script>
-<script src="./app.js?v=2"></script>
+<script src="./words.js?v=3"></script>
+<script src="./app.js?v=3"></script>
 
 </body>
 </html>
