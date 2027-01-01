@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const host=document.getElementById('marketWorld'); if(!host) throw new Error('marketWorld fehlt');
 host.classList.add('world3d');
 const old=[...host.children].filter(x=>!['marketHint'].includes(x.id)); old.forEach(x=>x.style.display='none');
@@ -23,9 +24,31 @@ stall(-3,-2,['#c83e31','#e5b53c','#7d9d3e']);stall(3,-3,['#d84d35','#e9c44b','#8
 // trees, sunflowers
 function tree(x,z){const g=new THREE.Group();scene.add(g);mesh(new THREE.CylinderGeometry(.13,.2,1.4,7),mat('#765035'),0,.7,0,g);mesh(new THREE.IcosahedronGeometry(.95,1),mat('#43834c'),0,1.8,0,g);g.position.set(x,0,z)}
 for(const p of [[-11,-9],[-11,0],[-10,9],[10,-10],[11,1],[9,9],[-5,10],[5,10]])tree(...p);
-// character builder: colorful low-poly body, head, hair, cap
-function person(clothes,skin,hair){const g=new THREE.Group();mesh(new THREE.CapsuleGeometry(.34,.75,4,8),mat(clothes),0,1.0,0,g);mesh(new THREE.SphereGeometry(.32,16,12),mat(skin),0,1.85,0,g);mesh(new THREE.SphereGeometry(.34,12,8),mat(hair),0,2.03,-.04,g);mesh(new THREE.ConeGeometry(.38,.3,8),mat('#b74332'),0,2.35,0,g);return g;}
-const player=person('#315d83','#e8b58c','#583c2b');player.position.set(-1.6,0,6);scene.add(player);const npc=person('#a34c3b','#edbd94','#4b3027');npc.position.set(2.8,0,-1.7);scene.add(npc);
+// Vollwertige 3D-Charaktere statt der bisherigen geometrischen Platzhalter.
+// Die Modelle sind frei nutzbar (CC0) und werden mit eingebetteten Texturen geladen.
+const loader=new GLTFLoader();
+const player=new THREE.Group();player.position.set(-1.6,0,6);scene.add(player);
+const npc=new THREE.Group();npc.position.set(2.8,0,-1.7);scene.add(npc);
+let playerMixer=null,walkAction=null,idleAction=null,playerReady=false;
+function fitModel(root,height=1.75){
+  const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  const scale=height/Math.max(size.y,.001);root.scale.setScalar(scale);
+  root.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide;}}});
+}
+function showFallback(group,clothes,skin,hair){const body=new THREE.Group();mesh(new THREE.CapsuleGeometry(.34,.75,6,12),mat(clothes),0,1,0,body);mesh(new THREE.SphereGeometry(.32,24,18),mat(skin),0,1.85,0,body);mesh(new THREE.SphereGeometry(.34,20,14),mat(hair),0,2.03,-.04,body);mesh(new THREE.ConeGeometry(.38,.3,12),mat('#b74332'),0,2.35,0,body);group.add(body);}
+// Animierter Dorfbewohner: Idle/Walk-Clips aus dem GLB.
+loader.load('https://grab3d.com/dl/medieval-villager-rigged/medieval-villager-rigged.glb',g=>{
+  const model=g.scene;fitModel(model,1.72);player.add(model);playerMixer=new THREE.AnimationMixer(model);
+  const clips=g.animations||[];const walk=clips.find(c=>/walk/i.test(c.name));const idle=clips.find(c=>/idle|stand/i.test(c.name));
+  if(walk){walkAction=playerMixer.clipAction(walk);walkAction.play();walkAction.paused=true;}
+  if(idle){idleAction=playerMixer.clipAction(idle);idleAction.play();}
+  playerReady=true;
+},undefined,()=>{showFallback(player,'#315d83','#e8b58c','#583c2b');});
+// Händlerin mit detailreichem mittelalterlichem Gewand und Korb.
+loader.load('https://mint.gg/free-3d-models/download/medieval-peasant-woman.glb',g=>{
+  const model=g.scene;fitModel(model,1.68);npc.add(model);
+},undefined,()=>{showFallback(npc,'#a34c3b','#edbd94','#4b3027');});
 // label sprites
 function label(text){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(255,255,255,.92)';ctx.roundRect(8,8,496,112,28);ctx.fill();ctx.fillStyle='#183d56';ctx.font='bold 46px Arial';ctx.textAlign='center';ctx.fillText(text,256,78);const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));s.scale.set(2.3,.58,1);return s;}
 const tag=label('Марія · Händlerin');tag.position.set(2.8,3,-1.7);scene.add(tag);
@@ -33,4 +56,4 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(34,34),new THREE.MeshBasicMa
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let target=null,moving=false;
 function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(host);resize();
 canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(npc,true);if(hit.length){document.getElementById('marketNpc').click();target=new THREE.Vector3(1.7,0,-.8);return;}const h=ray.intersectObject(ground);if(h.length){target=h[0].point;target.x=Math.max(-8,Math.min(8,target.x));target.z=Math.max(-9,Math.min(9,target.z));document.getElementById('marketStatus').textContent='Du erkundest den Marktplatz …';}});
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(target){const dx=target.x-player.position.x,dz=target.z-player.position.z,dist=Math.hypot(dx,dz);if(dist>.12){player.position.x+=dx/dist*dt*2.7;player.position.z+=dz/dist*dt*2.7;player.rotation.y=Math.atan2(dx,dz);player.position.y=Math.abs(Math.sin(performance.now()*.012))*.06;}else{target=null;player.position.y=0;}}npc.position.y=Math.sin(performance.now()*.0015)*.045;tag.position.y=3+Math.sin(performance.now()*.0015)*.045;camera.lookAt(player.position.x*.18,0,0);renderer.render(scene,camera);}animate();
+const clock=new THREE.Clock();let wasMoving=false;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let movingNow=false;if(target){const dx=target.x-player.position.x,dz=target.z-player.position.z,dist=Math.hypot(dx,dz);if(dist>.12){movingNow=true;player.position.x+=dx/dist*dt*2.7;player.position.z+=dz/dist*dt*2.7;player.rotation.y=Math.atan2(dx,dz);}else{target=null;}}if(playerMixer)playerMixer.update(dt);if(walkAction){if(movingNow&&!wasMoving){if(idleAction)idleAction.fadeOut(.18);walkAction.reset().fadeIn(.18).play();}else if(!movingNow&&wasMoving){walkAction.fadeOut(.18);if(idleAction)idleAction.reset().fadeIn(.18).play();else walkAction.stop();}}wasMoving=movingNow;npc.position.y=Math.sin(performance.now()*.0015)*.025;tag.position.y=3+Math.sin(performance.now()*.0015)*.045;camera.lookAt(player.position.x*.18,0,0);renderer.render(scene,camera);}animate();
