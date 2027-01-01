@@ -313,13 +313,20 @@ function makeMemory() {
   const uniqueWords = [...new Map(WORDS.filter(w => w && w.ua && w.de).map(w => [w.ua.trim().toLowerCase(), w])).values()];
   const recent = Array.isArray(data.memoryRecent) ? data.memoryRecent : [];
   let available = uniqueWords.filter(w => !recent.includes(w.ua));
+  let cycleRestarted = false;
   if (available.length < 6) {
     data.memoryRecent = [];
     available = uniqueWords;
+    cycleRestarted = true;
   }
   memoryPairs = shuffle(available).slice(0, 6);
-  data.memoryRecent = [...(data.memoryRecent || []), ...memoryPairs.map(w => w.ua)].slice(-Math.max(24, Math.floor(uniqueWords.length * 0.2)));
+  // Erst alle Wörter des Vorrats verwenden, bevor ein Wort erneut erscheint.
+  data.memoryRecent = [...(data.memoryRecent || []), ...memoryPairs.map(w => w.ua)];
   save();
+  const remaining = Math.max(0, uniqueWords.length - data.memoryRecent.length);
+  $("memoryInfo").textContent = cycleRestarted
+    ? `Neuer Durchgang! ${uniqueWords.length} verschiedene Wörter stehen bereit.`
+    : `${uniqueWords.length} Wörter im Vorrat · noch ${remaining} bisher nicht verwendete Wörter in diesem Durchgang.`;
 
   const cards = shuffle(
     memoryPairs.flatMap((word, index) => [
@@ -389,10 +396,10 @@ $("restartMemory").onclick = makeMemory;
 
 // PROFIL
 
-$("profile").onclick = () => {
+$("profileBtn").onclick = () => {
   $("editLanguage").value = data.language;
   $("editLevel").value = data.level;
-  open("profile");
+  open("settingsDialog");
 };
 
 $("saveProfile").onclick = () => {
@@ -400,7 +407,7 @@ $("saveProfile").onclick = () => {
   data.level = $("editLevel").value;
 
   save();
-  close("profile");
+  close("settingsDialog");
   render();
 };
 
