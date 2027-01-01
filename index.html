@@ -87,6 +87,26 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
 .memory-info{font-size:13px;color:var(--muted);background:#f5f7f4;padding:9px 12px;border-radius:10px}
 @media(prefers-reduced-motion:reduce){.scene-figure,.scene-object,.scene-spark{animation:none}}
 
+
+/* Interaktive Spielwelt: Marktplatz mit Tap-to-move */
+.market-world{position:relative;height:330px;border-radius:18px;overflow:hidden;background:#d9e8d0 url('./ukraine-abenteuer.png') center 53%/cover no-repeat;touch-action:manipulation;isolation:isolate;border:2px solid #d5dfd0}
+.market-world:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#183d5620,#183d5608 55%,#183d5630);pointer-events:none;z-index:0}
+.market-hint{position:absolute;z-index:4;top:10px;left:10px;right:10px;text-align:center;background:#fffE;color:#183d56;padding:8px 10px;border-radius:12px;font-size:13px;font-weight:bold;box-shadow:0 3px 12px #183d5620}
+.market-ground{position:absolute;inset:0;z-index:1;cursor:crosshair}
+.market-npc,.market-player{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fffF;border:2px solid #fff;border-radius:15px;padding:7px 9px;box-shadow:0 5px 16px #183d5640;font-size:34px;line-height:1;transform:translate(-50%,-50%);transition:left .85s ease,top .85s ease;user-select:none}
+.market-npc{left:76%;top:68%;animation:npc-breathe 2.8s ease-in-out infinite;cursor:pointer}
+.market-npc small,.market-player small{font-size:11px;font-weight:bold;color:#183d56;white-space:nowrap}
+.market-player{left:18%;top:75%;background:#fff8df;pointer-events:none;z-index:2}
+.market-npc:focus-visible{outline:4px solid #f2c94c}
+.market-world .market-decoration{position:absolute;z-index:2;font-size:27px;filter:drop-shadow(0 3px 3px #183d5630);animation:object-float 3s ease-in-out infinite;pointer-events:none}
+.market-world .d1{left:12%;top:38%}.market-world .d2{left:49%;top:72%;animation-delay:.7s}.market-world .d3{right:7%;top:25%;animation-delay:1.2s}
+.market-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.market-dialogue{background:#f7f5eb;border-radius:15px;padding:14px;margin:12px 0}
+.market-choice{display:block;width:100%;text-align:left;background:#edf3f0;color:#183d56;margin:7px 0}
+.market-choice:active{transform:scale(.99)}
+@keyframes npc-breathe{0%,100%{margin-top:0}50%{margin-top:-5px}}
+@media(prefers-reduced-motion:reduce){.market-npc,.market-world .market-decoration{animation:none}.market-player,.market-npc{transition:none}}
+
 </style>
 </head>
 <body>
@@ -131,6 +151,19 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
    <h2>Ein Weg durch die Ukraine</h2>
    <p>Vom Dorfmarkt über die Schmiede bis zum königlichen Hof. Lerne Ukrainisch, während du neue Orte und Menschen kennenlernst.</p>
   </div>
+ </section>
+ <section class="panel" id="marketPanel">
+  <div class="eyebrow">DEIN ERSTES ABENTEUER · INTERAKTIVE SPIELWELT</div>
+  <h2>Der Dorfmarkt 🌻</h2>
+  <p>Tippe auf einen freien Platz, damit deine Figur dorthin läuft. Tippe anschließend auf Марія, um mit der Händlerin zu sprechen.</p>
+  <div class="market-world" id="marketWorld" aria-label="Interaktiver Dorfmarkt. Tippe auf den Boden zum Bewegen oder auf die Händlerin zum Sprechen.">
+   <div class="market-hint" id="marketHint">👆 Tippe auf den Markt, um dich zu bewegen</div>
+   <span class="market-decoration d1">🌻</span><span class="market-decoration d2">🧺</span><span class="market-decoration d3">🍎</span>
+   <div class="market-ground" id="marketGround"></div>
+   <div class="market-player" id="marketPlayer" aria-label="Dein Charakter">🧑‍🌾<small>Du</small></div>
+   <button class="market-npc" id="marketNpc" aria-label="Mit Händlerin Marija sprechen">👩‍🌾<small>Марія · Händlerin</small></button>
+  </div>
+  <div class="market-controls"><span class="status" id="marketStatus">Du bist auf dem Marktplatz angekommen.</span><button class="secondary" id="resetMarket">↺ Zurück zum Start</button></div>
  </section>
  <section class="panel">
   <div class="eyebrow">DEIN LERNFORTSCHRITT</div>
@@ -205,6 +238,15 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
   <button class="primary" id="openMemory">Memory spielen →</button>
  </section>
 </section>
+
+<dialog id="marketTalk">
+ <button class="close" data-close="marketTalk">✕</button>
+ <div class="eyebrow">BEGEGNUNG AUF DEM DORFMARKT</div><h2>👩‍🌾 Марія – Die Händlerin</h2>
+ <div class="market-dialogue"><strong id="marketLine">Марія: Добрий день! Що бажаєте?</strong><p id="marketTranslation">Guten Tag! Was möchtest du?</p><button class="listen" id="marketListen">🔊 Ukrainisch anhören</button></div>
+ <p id="marketTask">Was möchtest du antworten?</p>
+ <div id="marketChoices"></div><p class="feedback" id="marketFeedback" aria-live="polite"></p>
+ <button class="secondary" id="marketContinue" hidden>Weiter sprechen →</button>
+</dialog>
 
 <dialog id="lesson1">
  <button class="close" data-close="lesson1">✕</button>
@@ -318,14 +360,16 @@ footer{text-align:center;color:#89969a;padding:25px;font-size:12px}
   <option value="de">Deutsch</option><option value="en">English</option><option value="es">Español</option><option value="it">Italiano</option><option value="pl">Polski</option><option value="tr">Türkçe</option><option value="hu">Magyar</option><option value="ro">Română</option>
  </select></label>
  <label>Niveau<select id="editLevel"><option>A0</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label>
+ <label>Lernweg<select id="editPath"><option value="mix">Kombiniert – Alltag und Kurs</option><option value="everyday">Alltag und Sprechen</option><option value="school">Systematischer Kurs</option></select></label>
+ <p class="status">Deine Geschichte und dein Lernfortschritt bleiben beim Ändern erhalten.</p>
  <button class="primary" id="saveProfile">Speichern</button>
 </dialog>
 
 <footer>🇺🇦 Mit Liebe zur ukrainischen Sprache und Kultur</footer>
 </main>
 
-<script src="./words.js?v=4"></script>
-<script src="./app.js?v=4"></script>
+<script src="./words.js?v=5"></script>
+<script src="./app.js?v=5"></script>
 
 </body>
 </html>

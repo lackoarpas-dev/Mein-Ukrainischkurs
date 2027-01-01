@@ -51,7 +51,7 @@ function render() {
   $("points").textContent = data.points;
   $("streak").textContent = data.streak;
   $("done").textContent = data.done;
-  $("levelInfo").textContent = "Level " + (Math.floor(data.points / 100) + 1);
+  $("levelInfo").textContent = "Dein Kursniveau: " + (data.level || "A0") + " · " + (data.path === "everyday" ? "Alltag & Sprechen" : data.path === "school" ? "Systematischer Kurs" : "Kombiniert");
 
   const flags = ["lessonDone", "lesson2Done", "lesson3Done", "lesson4Done", "lesson5Done", "lesson6Done"];
   flags.forEach((flag, index) => {
@@ -310,7 +310,10 @@ function makeMemory() {
 
   $("memoryFeedback").textContent = "";
 
-  const uniqueWords = [...new Map(WORDS.filter(w => w && w.ua && w.de).map(w => [w.ua.trim().toLowerCase(), w])).values()];
+  const rank = {A0:0,A1:1,A2:2,B1:3,B2:4};
+  const selectedRank = rank[data.level] ?? 0;
+  const levelWords = WORDS.filter(w => w && w.ua && w.de && (rank[w.level] ?? 0) <= selectedRank);
+  const uniqueWords = [...new Map(levelWords.map(w => [w.ua.trim().toLowerCase(), w])).values()];
   const recent = Array.isArray(data.memoryRecent) ? data.memoryRecent : [];
   let available = uniqueWords.filter(w => !recent.includes(w.ua));
   let cycleRestarted = false;
@@ -399,16 +402,110 @@ $("restartMemory").onclick = makeMemory;
 $("profileBtn").onclick = () => {
   $("editLanguage").value = data.language;
   $("editLevel").value = data.level;
+  $("editPath").value = data.path || "mix";
   open("settingsDialog");
 };
 
 $("saveProfile").onclick = () => {
   data.language = $("editLanguage").value;
   data.level = $("editLevel").value;
+  data.path = $("editPath").value;
 
   save();
   close("settingsDialog");
   render();
+};
+
+// INTERAKTIVER MARKTPLATZ · TAP-TO-MOVE
+const marketWorld = $("marketWorld");
+const marketPlayer = $("marketPlayer");
+const marketNpc = $("marketNpc");
+let marketX = 18, marketY = 75;
+let marketStep = 0;
+let marketPendingOpen = false;
+
+function movePlayer(x, y, status) {
+  const bounds = marketWorld.getBoundingClientRect();
+  marketX = Math.max(7, Math.min(93, x));
+  marketY = Math.max(24, Math.min(88, y));
+  marketPlayer.style.left = marketX + "%";
+  marketPlayer.style.top = marketY + "%";
+  if (status) $("marketStatus").textContent = status;
+}
+
+$("marketGround").onclick = event => {
+  const r = marketWorld.getBoundingClientRect();
+  const x = ((event.clientX - r.left) / r.width) * 100;
+  const y = ((event.clientY - r.top) / r.height) * 100;
+  movePlayer(x, y, "Du erkundest den Marktplatz …");
+};
+
+function levelConversation() {
+  const level = data.level || "A0";
+  const tasks = {
+    A0: {line:"Марія: Добрий день! Що бажаєте?",translation:"Guten Tag! Was möchtest du?",task:"Wähle: „Äpfel, bitte.“",choices:[["Яблука, будь ласка.",true,"Sehr gut! Марія gibt dir einen Korb mit Äpfeln. Молодець!"],["Де замок?",false,"Das bedeutet „Wo ist das Schloss?“. Versuche es mit Яблука, будь ласка."],["Мене звати…",false,"Das heißt „Ich heiße …“. Auf dem Markt möchtest du Äpfel kaufen."]] },
+    A1: {line:"Марія: Добрий день! Що бажаєте купити?",translation:"Guten Tag! Was möchtest du kaufen?",task:"Antworte mit einem vollständigen kurzen Satz.",choices:[["Я хочу купити яблука, будь ласка.",true,"Чудово! Du hast höflich und in einem vollständigen Satz geantwortet."],["Яблуко вчора.",false,"Das passt grammatisch und inhaltlich noch nicht. Versuche: Я хочу купити яблука."],["Дякую до побачення.",false,"Du sagst „Danke, auf Wiedersehen“. Marija fragt, was du kaufen möchtest."]] },
+    A2: {line:"Марія: Вітаю! Які фрукти ви хотіли б купити?",translation:"Willkommen! Welche Früchte möchtest du kaufen?",task:"Wähle eine passende, höfliche Antwort.",choices:[["Я хотів би купити кілограм яблук, будь ласка.",true,"Чудово! Du hast eine höfliche Bitte mit Mengenangabe formuliert."],["Мені подобається вчора.",false,"Das bedeutet ungefähr „Mir gefällt gestern“. Wähle eine Einkaufsantwort."],["Де знаходиться кузня?",false,"Du fragst nach der Schmiede. Hier geht es um Obst."]] },
+    B1: {line:"Марія: Доброго дня! Чим можу вам допомогти?",translation:"Guten Tag! Wie kann ich Ihnen helfen?",task:"Wähle eine natürliche Antwort und bitte um den Preis.",choices:[["Я хотів би придбати яблука. Скажіть, будь ласка, скільки коштує кілограм?",true,"Чудово! Eine natürliche, höfliche Frage mit Preisnachfrage."],["Я яблука купити вчора.",false,"Die Wortstellung und Zeitform passen nicht. Formuliere eine höfliche Bitte."],["Мені двадцять років.",false,"Du sagst dein Alter. Marija fragt, wobei sie helfen kann."]] },
+    B2: {line:"Марія: Вітаю! Сьогодні маємо багато свіжих фруктів. Що вас цікавить?",translation:"Willkommen! Heute haben wir viel frisches Obst. Was interessiert Sie?",task:"Wähle die passendste, differenzierte Antwort.",choices:[["Мене цікавлять яблука. Чи могли б ви сказати, звідки вони та скільки коштує кілограм?",true,"Відмінно! Du hast eine differenzierte und höfliche Frage gestellt."],["Я хочу яблуко тому що ринок.",false,"Der Satz ist noch unvollständig. Versuche eine höfliche Frage zu Herkunft und Preis."],["Я не знаю, де моя кімната.",false,"Du sprichst über dein Zimmer. Bleibe beim Einkaufsgespräch."]] }
+  };
+  return tasks[level] || tasks.A0;
+}
+
+function showMarketConversation() {
+  const task = levelConversation();
+  $("marketLine").textContent = task.line;
+  $("marketTranslation").textContent = task.translation;
+  $("marketTask").textContent = task.task;
+  $("marketFeedback").textContent = "";
+  $("marketContinue").hidden = true;
+  $("marketChoices").innerHTML = "";
+  task.choices.forEach(([label, correct, feedback]) => {
+    const b = document.createElement("button");
+    b.className = "market-choice";
+    b.textContent = label;
+    b.onclick = () => {
+      [...$("marketChoices").children].forEach(x => x.disabled = true);
+      $("marketFeedback").textContent = feedback;
+      b.style.outline = "3px solid " + (correct ? "#3d8065" : "#bd5145");
+      if (correct) {
+        if (!data.marketConversationDone) {
+          data.marketConversationDone = true;
+          data.points += 15;
+          save(); render();
+        }
+        $("marketContinue").hidden = false;
+      } else {
+        const retry = document.createElement("button");
+        retry.className = "secondary";
+        retry.textContent = "Noch einmal versuchen";
+        retry.onclick = showMarketConversation;
+        $("marketChoices").appendChild(retry);
+      }
+    };
+    $("marketChoices").appendChild(b);
+  });
+  open("marketTalk");
+}
+
+marketNpc.onclick = () => {
+  movePlayer(66, 70, "Du gehst zu Марія …");
+  $("marketHint").textContent = "Марія begrüßt dich …";
+  window.setTimeout(() => {
+    $("marketHint").textContent = "Du kannst mit Марія sprechen!";
+    showMarketConversation();
+  }, 850);
+};
+
+$("marketListen").onclick = () => speakText(levelConversation().line.replace(/^Марія:\s*/, ""));
+$("marketContinue").onclick = () => {
+  close("marketTalk");
+  $("marketHint").textContent = "🌻 Gut gemacht! Du kannst den Markt weiter erkunden.";
+  $("marketStatus").textContent = "Du hast mit Марія gesprochen und 15 Punkte verdient.";
+};
+$("resetMarket").onclick = () => {
+  movePlayer(18, 75, "Du bist wieder am Eingang des Marktes.");
+  $("marketHint").textContent = "👆 Tippe auf den Markt, um dich zu bewegen";
 };
 
 // INITIALISIERUNG
