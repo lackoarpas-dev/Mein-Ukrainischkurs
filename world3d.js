@@ -4,6 +4,7 @@ const host=document.getElementById('marketWorld'); if(!host) throw new Error('ma
 host.classList.add('world3d');
 const old=[...host.children].filter(x=>!['marketHint'].includes(x.id)); old.forEach(x=>x.style.display='none');
 const hint=document.getElementById('marketHint'); hint.style.zIndex='10'; hint.textContent='Tippe auf den Weg, um dich zu bewegen · Tippe auf Марія zum Sprechen';
+const modelStatus=document.createElement('div'); modelStatus.style.cssText='position:absolute;z-index:20;left:8px;bottom:8px;max-width:92%;padding:7px 10px;border-radius:9px;background:#183d56;color:white;font:12px Arial;box-shadow:0 2px 8px #0004'; modelStatus.textContent='3D-Figur: Lade lokale GLB-Datei …'; host.appendChild(modelStatus);
 const canvas=document.createElement('canvas'); canvas.className='world3d-canvas'; host.appendChild(canvas);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene(); scene.background=new THREE.Color('#a8d5e8'); scene.fog=new THREE.Fog('#a8d5e8',18,38);
@@ -38,13 +39,23 @@ function fitModel(root,height=1.75){
 }
 function showFallback(group,clothes,skin,hair){const body=new THREE.Group();mesh(new THREE.CapsuleGeometry(.34,.75,6,12),mat(clothes),0,1,0,body);mesh(new THREE.SphereGeometry(.32,24,18),mat(skin),0,1.85,0,body);mesh(new THREE.SphereGeometry(.34,20,14),mat(hair),0,2.03,-.04,body);mesh(new THREE.ConeGeometry(.38,.3,12),mat('#b74332'),0,2.35,0,body);group.add(body);}
 // Animierter Dorfbewohner: Idle/Walk-Clips aus dem GLB.
-loader.load('./villager_eamfqm.glb',g=>{
+const villagerUrl=new URL('./villager_eamfqm.glb',import.meta.url).href;
+loader.load(villagerUrl,g=>{
   const model=g.scene;fitModel(model,1.72);player.add(model);playerMixer=new THREE.AnimationMixer(model);
-  const clips=g.animations||[];const walk=clips.find(c=>/walk/i.test(c.name));const idle=clips.find(c=>/idle|stand/i.test(c.name));
+  const clips=g.animations||[];const walk=clips.find(c=>/^walk$/i.test(c.name));const idle=clips.find(c=>/^idle$/i.test(c.name));
   if(walk){walkAction=playerMixer.clipAction(walk);walkAction.play();walkAction.paused=true;}
   if(idle){idleAction=playerMixer.clipAction(idle);idleAction.play();}
   playerReady=true;
-},undefined,error=>{console.error('Poly Molly Villager konnte nicht geladen werden:',error);document.getElementById('marketStatus').textContent='3D-Figur konnte nicht geladen werden. Prüfe, ob villager_eamfqm.glb mit hochgeladen wurde.';showFallback(player,'#315d83','#e8b58c','#583c2b');});
+  modelStatus.textContent='✓ Poly-Molly-Figur geladen · '+clips.length+' Animationen';
+  modelStatus.style.background='#245b79';
+},xhr=>{
+  if(xhr.total>0) modelStatus.textContent='3D-Figur: '+Math.round(xhr.loaded/xhr.total*100)+' % geladen …';
+},error=>{
+  console.error('Poly Molly Villager konnte nicht geladen werden:',error);
+  modelStatus.textContent='FEHLER beim Laden der GLB-Datei. Erwarteter Pfad: '+villagerUrl;
+  modelStatus.style.background='#8b2f2f';
+  document.getElementById('marketStatus').textContent='Die lokale 3D-Figur konnte nicht geladen werden. Bitte prüfe Dateiname und Speicherort.';
+});
 // Händlerin mit detailreichem mittelalterlichem Gewand und Korb.
 loader.load('https://mint.gg/free-3d-models/download/medieval-peasant-woman.glb',g=>{
   const model=g.scene;fitModel(model,1.68);npc.add(model);
