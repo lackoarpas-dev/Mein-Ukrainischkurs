@@ -38,13 +38,13 @@ function fitModel(root,height=1.75){
 }
 function showFallback(group,clothes,skin,hair){const body=new THREE.Group();mesh(new THREE.CapsuleGeometry(.34,.75,6,12),mat(clothes),0,1,0,body);mesh(new THREE.SphereGeometry(.32,24,18),mat(skin),0,1.85,0,body);mesh(new THREE.SphereGeometry(.34,20,14),mat(hair),0,2.03,-.04,body);mesh(new THREE.ConeGeometry(.38,.3,12),mat('#b74332'),0,2.35,0,body);group.add(body);}
 // Animierter Dorfbewohner: Idle/Walk-Clips aus dem GLB.
-loader.load('https://grab3d.com/dl/medieval-villager-rigged/medieval-villager-rigged.glb',g=>{
+loader.load('./villager_eamfqm.glb',g=>{
   const model=g.scene;fitModel(model,1.72);player.add(model);playerMixer=new THREE.AnimationMixer(model);
   const clips=g.animations||[];const walk=clips.find(c=>/walk/i.test(c.name));const idle=clips.find(c=>/idle|stand/i.test(c.name));
   if(walk){walkAction=playerMixer.clipAction(walk);walkAction.play();walkAction.paused=true;}
   if(idle){idleAction=playerMixer.clipAction(idle);idleAction.play();}
   playerReady=true;
-},undefined,()=>{showFallback(player,'#315d83','#e8b58c','#583c2b');});
+},undefined,error=>{console.error('Poly Molly Villager konnte nicht geladen werden:',error);document.getElementById('marketStatus').textContent='3D-Figur konnte nicht geladen werden. Prüfe, ob villager_eamfqm.glb mit hochgeladen wurde.';showFallback(player,'#315d83','#e8b58c','#583c2b');});
 // Händlerin mit detailreichem mittelalterlichem Gewand und Korb.
 loader.load('https://mint.gg/free-3d-models/download/medieval-peasant-woman.glb',g=>{
   const model=g.scene;fitModel(model,1.68);npc.add(model);
